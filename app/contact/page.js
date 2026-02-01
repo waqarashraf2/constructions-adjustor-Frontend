@@ -34,30 +34,62 @@ export default function ContactPage() {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    setIsSubmitting(false);
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsSubmitting(true);
+
+  try {
+    const response = await fetch(
+      'https://testing.hivenarratives.com/api/v1/contact',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          company: formData.company,
+          subject: formData.subject,
+          message: formData.message,
+          enquiry_type: formData.enquiryType,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Faield to submit Try Again');
+    }
+
     setIsSubmitted(true);
-    
-    // Reset form after 3 seconds
+
+    // Reset form after success
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      company: '',
+      subject: '',
+      message: '',
+      enquiryType: 'general',
+    });
+
     setTimeout(() => {
       setIsSubmitted(false);
-      setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        company: '',
-        subject: '',
-        message: '',
-        enquiryType: 'general'
-      });
     }, 3000);
-  };
+
+  } catch (error) {
+    console.error('Contact API Error:', error);
+    alert(error.message || 'Something Is Wrong');
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   return (
     <>

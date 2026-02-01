@@ -92,53 +92,76 @@ export default function NominatePage() {
     }, 2000);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert('Form submitted successfully! You can now proceed with the nomination process.');
-    setFormStep(1);
-    setFormData({
-      contractTitle: '',
-      contractDate: '',
-      contractLocation: '',
-      referringName: '',
-      referringPosition: '',
-      referringOrg: '',
-      referringAddress: '',
-      referringPostCode: '',
-      referringPhone: '',
-      referringEmail: '',
-      referringRepName: '',
-      referringRepPosition: '',
-      referringRepOrg: '',
-      referringRepAddress: '',
-      referringRepPostCode: '',
-      referringRepPhone: '',
-      referringRepEmail: '',
-      respondingName: '',
-      respondingPosition: '',
-      respondingOrg: '',
-      respondingAddress: '',
-      respondingPostCode: '',
-      respondingPhone: '',
-      respondingEmail: '',
-      isNominatingBody: '',
-      isUnderScheme: '',
-      worksDescription: '',
-      noticeDate: '',
-      amountAtIssue: '',
-      disputeDetails: '',
-      paymentMethod: '',
-      cardNumber: '',
-      cardExpiry: '',
-      cardCVC: '',
-      cardholderName: '',
-      paymentConfirmed: false,
-      signature: '',
-      authorizedPosition: '',
-      authorizedFor: ''
+
+  const mapToApiPayload = (data) => ({
+  contract_title: data.contractTitle,
+  contract_date: data.contractDate,
+  contract_location: data.contractLocation,
+
+  referring_name: data.referringName,
+  referring_position: data.referringPosition,
+  referring_org: data.referringOrg,
+  referring_address: data.referringAddress,
+  referring_post_code: data.referringPostCode,
+  referring_phone: data.referringPhone,
+  referring_email: data.referringEmail,
+
+  responding_name: data.respondingName,
+  responding_position: data.respondingPosition,
+  responding_org: data.respondingOrg,
+  responding_address: data.respondingAddress,
+  responding_post_code: data.respondingPostCode,
+  responding_phone: data.respondingPhone,
+  responding_email: data.respondingEmail,
+
+  is_nominating_body: !!data.isNominatingBody,
+  is_under_scheme: !!data.isUnderScheme,
+
+  works_description: data.worksDescription,
+  notice_date: data.noticeDate,
+  amount_at_issue: data.amountAtIssue,
+  dispute_details: data.disputeDetails,
+
+  payment_method: data.paymentMethod,
+  payment_confirmed: data.paymentConfirmed,
+
+  signature: data.signature,
+  authorized_position: data.authorizedPosition,
+  authorized_for: data.authorizedFor,
+});
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    const payload = mapToApiPayload(formData);
+
+    const res = await fetch("https://testing.hivenarratives.com/api/v1/nomination", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+      body: JSON.stringify(payload),
     });
-    setPaymentSuccess(false);
-  };
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      console.error("Laravel validation error:", data);
+      alert("❌ Submission failed. Check console.");
+      return;
+    }
+
+    alert("✅ Nomination submitted successfully");
+    setFormStep(1);
+
+  } catch (error) {
+    console.error("Network error:", error);
+    alert("❌ Server not reachable");
+  }
+};
+
 
   const handleDownloadPDF = () => {
     const pdfUrl = 'https://www.constructionadjudicators.com/_files/ugd/3374a5_b63df692696f4b53b3a0b52e6da06904.pdf';
